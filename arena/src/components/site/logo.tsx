@@ -1,10 +1,12 @@
+import { Image } from 'expo-image';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
 import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+const arenaLogoIcon = require('@/assets/images/favicon.png');
 
 export function ArenaLogo({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const theme = useTheme();
@@ -15,14 +17,9 @@ export function ArenaLogo({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       <View
         style={[
           styles.markBox,
-          {
-            backgroundColor: isLight ? theme.inkForeground : theme.ink,
-          },
+          isLight && { backgroundColor: theme.inkForeground, padding: 4 },
         ]}>
-        <Svg width={24} height={24} viewBox="0 0 24 24">
-          <Rect x={2} y={2} width={20} height={20} fill="none" stroke={theme.primary} strokeWidth={2} />
-          <Path d="M13 5L7 13H12L11 19L17 11H12L13 5Z" fill={theme.primary} />
-        </Svg>
+        <Image source={arenaLogoIcon} style={styles.logoImage} contentFit="contain" />
       </View>
       <View style={styles.wordmarkWrap}>
         <ThemedText style={[styles.wordmark, { color: theme.brandOrange }]}>ARENA</ThemedText>
@@ -45,10 +42,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   markBox: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   wordmarkWrap: {
     gap: 1,
