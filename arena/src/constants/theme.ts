@@ -1,6 +1,7 @@
 /**
- * Arena restrained Green & White design tokens.
- * White and neutral surfaces carry 85%+ of the UI; forest green acts as intentional brand accent.
+ * ARENA — Energy-as-a-Service design tokens.
+ * Mirrors web-template/src/styles.css: warm off-white canvas, deep forest-ink,
+ * electric lime primary, emerald accent, sharp 0px corners, brutalist offset shadows.
  */
 
 import '@/global.css';
@@ -9,83 +10,78 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#111814',
-    background: '#FFFFFF',
-    backgroundElement: '#F7F8F7',
-    backgroundSelected: '#ECF4EE',
-    backgroundDeep: '#1F2937',
-    backgroundAccent: '#166534',
+    text: '#0B1A13',
+    foreground: '#0B1A13',
+    background: '#FAFAF5',
+    backgroundElement: '#F1F1E9',
+    backgroundSelected: '#EFF4E4',
+    card: '#FFFFFF',
     surface: '#FFFFFF',
-    surfaceAlt: '#F0F6F2',
-    border: '#E2E6E3',
-    borderStrong: '#CBD4CE',
-    textSecondary: '#55615A',
-    textOnGreen: '#FFFFFF',
-    textOnGreenMuted: '#CBD5E1',
-    primary: '#166534',
-    primaryLight: '#228B4E',
-    primaryDark: '#113A22',
-    badgeText: '#166534',
-    mint: '#DCFCE7',
-    glassOnGreen: 'rgba(255, 255, 255, 0.14)',
-    glassOnGreenSoft: 'rgba(255, 255, 255, 0.10)',
-    glassOnGreenBorder: 'rgba(255, 255, 255, 0.22)',
-    mintPillBg: '#ECF4EE',
-    deepInkOnMint: '#113A22',
+    secondary: '#EFF4E4',
+    muted: '#F1F1E9',
+    textSecondary: '#4E5E55',
+    mutedForeground: '#4E5E55',
+    primary: '#B8F227',
+    primaryForeground: '#0B1A13',
+    accent: '#1F9D55',
+    accentForeground: '#FCFCFC',
+    destructive: '#DC2626',
+    border: '#D6DCD0',
+    borderStrong: '#091610',
+    brandBlue: '#3B5BDB',
+    brandOrange: '#E86A17',
+    ink: '#091610',
+    inkSoft: '#10241B',
+    inkForeground: '#F5F6EF',
+    inkMuted: '#99ABA0',
+    inkBorder: 'rgba(255, 255, 255, 0.14)',
+    gridLine: 'rgba(214, 220, 208, 0.55)',
+    gridLineDark: 'rgba(255, 255, 255, 0.08)',
   },
   dark: {
-    text: '#F5F7F5',
-    background: '#0B120E',
-    backgroundElement: '#121C16',
-    backgroundSelected: '#192B20',
-    backgroundDeep: '#111827',
-    backgroundAccent: '#228B4E',
-    surface: '#111A15',
-    surfaceAlt: '#16261D',
-    border: '#233329',
-    borderStrong: '#2F4538',
-    textSecondary: '#9CA9A1',
-    textOnGreen: '#FFFFFF',
-    textOnGreenMuted: '#CBD5E1',
-    primary: '#34A867',
-    primaryLight: '#4ADE80',
-    primaryDark: '#166534',
-    badgeText: '#86EFAC',
-    mint: '#86EFAC',
-    glassOnGreen: 'rgba(255, 255, 255, 0.12)',
-    glassOnGreenSoft: 'rgba(255, 255, 255, 0.08)',
-    glassOnGreenBorder: 'rgba(255, 255, 255, 0.18)',
-    mintPillBg: '#16261D',
-    deepInkOnMint: '#0B120E',
+    text: '#F5F6EF',
+    foreground: '#F5F6EF',
+    background: '#091610',
+    backgroundElement: '#10241B',
+    backgroundSelected: '#163024',
+    card: '#10241B',
+    surface: '#10241B',
+    secondary: '#142B20',
+    muted: '#10241B',
+    textSecondary: '#99ABA0',
+    mutedForeground: '#99ABA0',
+    primary: '#B8F227',
+    primaryForeground: '#0B1A13',
+    accent: '#28B865',
+    accentForeground: '#091610',
+    destructive: '#EF4444',
+    border: 'rgba(255, 255, 255, 0.14)',
+    borderStrong: '#B8F227',
+    brandBlue: '#5C7CFA',
+    brandOrange: '#F07B2D',
+    ink: '#091610',
+    inkSoft: '#10241B',
+    inkForeground: '#F5F6EF',
+    inkMuted: '#99ABA0',
+    inkBorder: 'rgba(255, 255, 255, 0.14)',
+    gridLine: 'rgba(255, 255, 255, 0.07)',
+    gridLineDark: 'rgba(255, 255, 255, 0.08)',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const Fonts = {
+  display: 'BarlowCondensed_700Bold',
+  displaySemi: 'BarlowCondensed_600SemiBold',
+  displayExtra: 'BarlowCondensed_800ExtraBold',
+  sans: 'IBMPlexSans_400Regular',
+  sansMedium: 'IBMPlexSans_500Medium',
+  sansSemi: 'IBMPlexSans_600SemiBold',
+  sansBold: 'IBMPlexSans_700Bold',
+  mono: 'IBMPlexMono_400Regular',
+  monoSemi: 'IBMPlexMono_600SemiBold',
+} as const;
 
 export const Spacing = {
   half: 2,
@@ -94,8 +90,11 @@ export const Spacing = {
   three: 16,
   four: 24,
   five: 32,
-  six: 64,
+  six: 48,
+  seven: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const Radius = 0;
+export const BlockShadowOffset = 6;
+export const BottomTabInset = Platform.select({ ios: 56, android: 72 }) ?? 0;
 export const MaxContentWidth = 1040;

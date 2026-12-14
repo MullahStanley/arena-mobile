@@ -1,80 +1,72 @@
+import * as Haptics from 'expo-haptics';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import type { PricingFaqItem } from '@/data/arena-content';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import type { Faq } from '@/lib/site-content';
 
-interface FaqAccordionProps {
-  items: PricingFaqItem[];
-  defaultOpenId?: string;
+export interface FaqAccordionProps {
+  items: Faq[];
+  startIndex?: number;
 }
 
-/**
- * Single-open FAQ accordion on hairline dividers using theme tokens.
- */
-export function FaqAccordion({ items, defaultOpenId }: FaqAccordionProps) {
+export function FaqAccordion({ items, startIndex = 0 }: FaqAccordionProps) {
   const theme = useTheme();
-  const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? items[0]?.id ?? null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const toggleItem = (id: string) => {
-    setOpenId((prev) => (prev === id ? null : id));
+  const toggle = (idx: number) => {
+    if (process.env.EXPO_OS !== 'web') {
+      Haptics.selectionAsync().catch(() => {});
+    }
+    setOpenIndex((prev) => (prev === idx ? null : idx));
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <View style={[styles.container, { borderColor: theme.borderStrong, backgroundColor: theme.card }]}>
       {items.map((item, idx) => {
-        const isOpen = openId === item.id;
-
+        const isOpen = openIndex === idx;
+        const numberLabel = String(startIndex + idx + 1).padStart(2, '0');
         return (
           <View
-            key={item.id}
+            key={`${numberLabel}-${item.q}`}
             style={[
               styles.row,
               idx > 0 && { borderTopWidth: 1, borderTopColor: theme.border },
             ]}>
             <Pressable
-              onPress={() => toggleItem(item.id)}
+              onPress={() => toggle(idx)}
               accessibilityRole="button"
               accessibilityState={{ expanded: isOpen }}
-              style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}>
-              <ThemedText
-                type="smallBold"
-                style={[styles.question, { color: isOpen ? theme.primary : theme.text }]}>
-                {item.question}
+              style={({ pressed }) => [
+                styles.trigger,
+                pressed && { backgroundColor: theme.secondary },
+              ]}>
+              <ThemedText style={[styles.indexText, { color: theme.accent }]}>
+                {numberLabel}
               </ThemedText>
-
-              <View
-                style={[
-                  styles.iconCircle,
-                  {
-                    backgroundColor: isOpen ? theme.primary : theme.backgroundElement,
-                    borderColor: isOpen ? theme.primary : theme.border,
-                  },
-                ]}>
-                <SymbolView
-                  name={{
-                    ios: 'chevron.right',
-                    android: 'chevron_right',
-                    web: 'chevron_right',
-                  }}
-                  size={14}
-                  tintColor={isOpen ? theme.textOnGreen : theme.primary}
-                  style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}
-                />
-              </View>
+              <ThemedText style={[styles.question, { color: theme.text }]}>
+                {item.q}
+              </ThemedText>
+              <SymbolView
+                name={{
+                  ios: isOpen ? 'minus' : 'plus',
+                  android: isOpen ? 'remove' : 'add',
+                  web: isOpen ? 'remove' : 'add',
+                }}
+                size={18}
+                tintColor={theme.text}
+              />
             </Pressable>
-
-            {isOpen ? (
-              <Animated.View entering={FadeIn.duration(180)} style={styles.answerWrap}>
-                <ThemedText themeColor="textSecondary" style={styles.answer}>
-                  {item.answer}
+            {isOpen && (
+              <View style={styles.answerWrap}>
+                <ThemedText style={[styles.answer, { color: theme.textSecondary }]}>
+                  {item.a}
                 </ThemedText>
-              </Animated.View>
-            ) : null}
+              </View>
+            )}
           </View>
         );
       })}
@@ -84,42 +76,39 @@ export function FaqAccordion({ items, defaultOpenId }: FaqAccordionProps) {
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: Spacing.four,
     borderWidth: 1,
-    overflow: 'hidden',
   },
   row: {
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
+    overflow: 'hidden',
   },
   trigger: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
   },
-  pressed: {
-    opacity: 0.78,
+  indexText: {
+    fontFamily: Fonts.monoSemi,
+    fontSize: 12,
+    letterSpacing: 1,
+    minWidth: 22,
   },
   question: {
     flex: 1,
-    fontSize: 15,
+    fontFamily: Fonts.display,
+    fontSize: 20,
     lineHeight: 22,
-  },
-  iconCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 999,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    textTransform: 'uppercase',
   },
   answerWrap: {
-    paddingTop: Spacing.two,
-    paddingRight: Spacing.five,
+    paddingLeft: 50,
+    paddingRight: 18,
+    paddingBottom: 18,
   },
   answer: {
+    fontFamily: Fonts.sans,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 22,
   },
 });

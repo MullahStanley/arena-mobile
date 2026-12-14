@@ -1,0 +1,17 @@
+# Roadmap
+- [x] Duplicate the home page with a route-scoped blue/orange palette; preserve all existing pages and verify
+- [x] Add resident expression-of-interest form, first-visit pop-up and shareable page; verify private submissions
+- [x] Add secure site-visit requests and estate suitability submissions
+- [x] Add WhatsApp contact and privacy information with newsletter opt-out contact
+- [ ] Email enquiry notifications — waiting on email sender-domain setup; requests are saved privately meanwhile
+- [x] Add newsletter sign-ups with private Cloud storage and verify
+- [x] Change lease comparison to 29% across pages, calculator, FAQs and tests
+- [x] Update all pages and network diagram for dedicated backup hardware, selective solar, KPLC failover, lease credits and resident-only RFID EV charging; verify
+- [x] Reframe all website copy and FAQs as EaaS system leasing with energy sharing; update savings to 29% below KPLC and verify
+- [x] ARENA website: home, how it works, energy router, about, contact
+- [x] FAQ: full /faq page in the menu plus a preview on the home page
+- [x] Use uploaded logo in header, footer and browser tab
+- [ ] Site colours: keep lime or switch to logo blue/orange — waiting on answer
+- [ ] Add third advisory board member — waiting on name/expertise
+ - [x] Real email/phone on contact page and footer (Energy@arenagh2.com, +254 703 697 928, Kasarani)
+ - [ ] Social links (LinkedIn, Twitter, YouTube, Instagram) — buttons added, waiting on profile URLs

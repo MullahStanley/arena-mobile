@@ -1,226 +1,459 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { MobileNavbar } from '@/components/mobile-navbar';
 import { ScreenShell } from '@/components/screen-shell';
-import { AboutSection } from '@/components/sections/about-section';
-import { ContactsSection } from '@/components/sections/contacts-section';
-import { PricingSection } from '@/components/sections/pricing-section';
+import { BackupOverview } from '@/components/site/backup-overview';
+import { CtaBand } from '@/components/site/cta-band';
+import { MeshDiagram } from '@/components/site/mesh-diagram';
+import { ResidentBenefits } from '@/components/site/resident-benefits';
+import { SavingsCalculator } from '@/components/site/savings-calculator';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
-import { ARENA_GH2 } from '@/data/arena-content';
+import { ArenaButton } from '@/components/ui/arena-button';
+import { FaqAccordion } from '@/components/ui/faq-accordion';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { FAQS, HOME_BENEFITS, HOME_PILLARS, HOME_STATS } from '@/lib/site-content';
+
+const gatedEstateImg = require('@/assets/images/gated-estate.jpg');
+const rooftopInstallImg = require('@/assets/images/rooftop-install.jpg');
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const reducedMotion = useReducedMotion();
+
+  const heroOpacity = useSharedValue(reducedMotion ? 1 : 0);
+  const heroY = useSharedValue(reducedMotion ? 0 : 18);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    heroOpacity.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) });
+    heroY.value = withTiming(0, { duration: 700, easing: Easing.out(Easing.cubic) });
+  }, [heroOpacity, heroY, reducedMotion]);
+
+  const heroTitleAnim = useAnimatedStyle(() => ({
+    opacity: heroOpacity.value,
+    transform: [{ translateY: heroY.value }],
+  }));
+
+  const featuredFaqs = FAQS.filter((f) => f.featured);
 
   return (
-    <ScreenShell hasNativeHeader={Platform.OS !== 'web'}>
+    <ScreenShell>
       <Head>
-        <title>Arena — Clean Green Energy for Africa | Arena-gh₂</title>
+        <title>ARENA — Shared Backup &amp; Equipment Leasing</title>
         <meta
           name="description"
-          content="Arena brings affordable clean electricity units, solar installation, and green energy trading to homes and businesses across Africa using the Arena-gh₂ green hydrogen platform."
+          content="Dedicated home batteries, shared backup and KPLC standby bypass, with fixed lease-to-own equipment payments and resident lease credits."
         />
-        <meta name="keywords" content="green energy Africa, solar power, Arena-gh2, clean electricity, hydrogen storage" />
-        <meta property="og:title" content="Arena — Clean Green Energy for Africa" />
-        <meta property="og:description" content="Buy clean electricity units, sell surplus solar power, or get solar panels installed with Arena across Africa." />
-        <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="robots" content="index, follow" />
       </Head>
-      <MobileNavbar />
 
       {/* Hero Section */}
-      <View
-        style={[
-          styles.heroCard,
-          { backgroundColor: theme.backgroundDeep, borderColor: theme.primary },
-        ]}>
-        <View style={[styles.heroPill, { backgroundColor: theme.glassOnGreen }]}>
-          <SymbolView
-            name={{ ios: 'leaf.fill', android: 'eco', web: 'eco' }}
-            size={14}
-            tintColor={theme.mint}
-          />
-          <ThemedText style={[styles.heroPillText, { color: theme.mint }]}>
-            Arena · Clean Energy for Africa
-          </ThemedText>
+      <View style={[styles.heroSection, { backgroundColor: theme.background }]}>
+        <View style={styles.eyebrowRow}>
+          <View style={[styles.eyebrowRule, { backgroundColor: theme.accent }]} />
+          <ThemedText type="eyebrow">ARENA · Energy-as-a-Service</ThemedText>
         </View>
 
-        <ThemedText style={[styles.heroTitle, { color: theme.textOnGreen }]}>
-          Green power for Africa, anchored by {ARENA_GH2}
-        </ThemedText>
+        <Animated.View style={heroTitleAnim}>
+          <ThemedText type="displayXl" style={{ color: theme.text }}>
+            ARENA backup. Lease to own.
+          </ThemedText>
+        </Animated.View>
 
-        <ThemedText style={[styles.heroSubtitle, { color: theme.textOnGreenMuted }]}>
-          Buy affordable clean electricity units, monetize your existing solar or green energy
-          setup, or let Arena install and maintain solar panels connected directly to the{' '}
-          {ARENA_GH2} grid.
-        </ThemedText>
+        <View style={[styles.introWrap, { borderLeftColor: theme.primary }]}>
+          <ThemedText style={{ color: theme.textSecondary }}>
+            Maintained shared backup networks for urban gated communities. Every participating home
+            gets a lithium battery, hybrid inverter and Energy Router alongside KPLC — KES 0
+            upfront, fixed monthly lease, and ownership in up to 9 years.
+          </ThemedText>
+        </View>
 
         <View style={styles.heroActions}>
-          <Pressable
-            onPress={() => router.push('/pricing')}
-            style={({ pressed }) => [
-              styles.heroPrimaryBtn,
-              { backgroundColor: theme.textOnGreen },
-              pressed && styles.pressed,
-            ]}>
-            <ThemedText type="smallBold" style={{ color: theme.primaryDark }}>
-              View Pricing Plans
-            </ThemedText>
-            <SymbolView
-              name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
-              size={14}
-              tintColor={theme.primaryDark}
-            />
-          </Pressable>
+          <ArenaButton
+            label="Book a site visit"
+            variant="lime"
+            size="xl"
+            onPress={() => router.push('/contacts')}
+          />
+          <ArenaButton
+            label="How it works"
+            variant="frame"
+            size="xl"
+            onPress={() => router.push('/how-it-works')}
+          />
+        </View>
 
-          <Pressable
-            onPress={() => router.push('/about')}
-            style={({ pressed }) => [
-              styles.heroSecondaryBtn,
-              { borderColor: theme.mint },
-              pressed && styles.pressed,
-            ]}>
-            <ThemedText type="smallBold" style={{ color: theme.textOnGreen }}>
-              Explore {ARENA_GH2}
+        {/* Hero Visual + Floating Brutalist Badge */}
+        <View style={styles.heroImageWrap}>
+          <Image
+            source={gatedEstateImg}
+            style={styles.heroImage}
+            contentFit="cover"
+            transition={250}
+          />
+          <View style={[styles.heroCaptionBar, { backgroundColor: 'rgba(9, 22, 16, 0.84)' }]}>
+            <ThemedText style={[styles.captionLabel, { color: theme.inkForeground }]}>
+              SHARED BACKUP NETWORK
             </ThemedText>
-          </Pressable>
+          </View>
+          <View
+            style={[
+              styles.floatingBadge,
+              {
+                backgroundColor: theme.primary,
+                borderColor: theme.ink,
+                shadowColor: theme.ink,
+              },
+            ]}>
+            <ThemedText style={[styles.floatingBadgeVal, { color: theme.primaryForeground }]}>
+              ~−29%
+            </ThemedText>
+            <ThemedText style={[styles.floatingBadgeSub, { color: theme.primaryForeground }]}>
+              LEASE VS BASELINE KPLC
+            </ThemedText>
+          </View>
+        </View>
+
+        {/* 3 Pillar Cards */}
+        <View style={styles.pillarsCol}>
+          {HOME_PILLARS.map((pillar, idx) => (
+            <Pressable
+              key={pillar.title}
+              onPress={() => router.push(pillar.route)}
+              style={({ pressed }) => [
+                styles.pillarCard,
+                {
+                  backgroundColor: pressed ? theme.ink : theme.primary,
+                  borderColor: theme.ink,
+                },
+              ]}>
+              {({ pressed }) => (
+                <>
+                  <View style={styles.pillarTop}>
+                    <ThemedText
+                      style={[
+                        styles.pillarNum,
+                        { color: pressed ? theme.primary : theme.primaryForeground },
+                      ]}>
+                      {`0${idx + 1}`}
+                    </ThemedText>
+                    <ThemedText
+                      style={[
+                        styles.pillarNum,
+                        { color: pressed ? theme.primary : theme.primaryForeground },
+                      ]}>
+                      →
+                    </ThemedText>
+                  </View>
+                  <ThemedText
+                    type="displaySm"
+                    style={{ color: pressed ? theme.inkForeground : theme.primaryForeground }}>
+                    {pillar.title}
+                  </ThemedText>
+                  <ThemedText
+                    type="small"
+                    style={{
+                      color: pressed ? theme.inkMuted : theme.primaryForeground,
+                      opacity: pressed ? 1 : 0.85,
+                    }}>
+                    {pillar.text}
+                  </ThemedText>
+                </>
+              )}
+            </Pressable>
+          ))}
         </View>
       </View>
 
-      {/* About Section */}
-      <View style={[styles.dividerSection, { borderTopColor: theme.border }]}>
-        <AboutSection mode="preview" />
-      </View>
-
-      {/* Pricing Section */}
-      <View style={[styles.dividerSection, { borderTopColor: theme.border }]}>
-        <PricingSection mode="preview" />
-      </View>
-
-      {/* Contacts Section */}
-      <View style={[styles.dividerSection, { borderTopColor: theme.border }]}>
-        <ContactsSection mode="preview" />
-      </View>
-
-      {/* Footer */}
+      {/* Stats Strip */}
       <View
         style={[
-          styles.footer,
-          { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+          styles.statsStrip,
+          { borderTopColor: theme.border, borderBottomColor: theme.border, backgroundColor: theme.card },
         ]}>
-        <View style={styles.footerBrand}>
-          <ThemedText type="smallBold" style={{ color: theme.text }}>
-            Arena · {ARENA_GH2}
+        {HOME_STATS.map((stat, idx) => (
+          <View
+            key={stat.label}
+            style={[
+              styles.statCell,
+              idx > 0 && { borderTopWidth: 1, borderTopColor: theme.border },
+            ]}>
+            <ThemedText type="display" style={{ color: theme.text }}>
+              {stat.value}
+            </ThemedText>
+            <ThemedText type="small" style={{ color: theme.textSecondary }}>
+              {stat.label}
+            </ThemedText>
+          </View>
+        ))}
+      </View>
+
+      {/* Mesh Explainer */}
+      <View style={[styles.meshSection, { backgroundColor: theme.ink }]}>
+        <View style={styles.meshHeader}>
+          <ThemedText type="eyebrow" style={{ color: theme.primary }}>
+            The solar mesh network
           </ThemedText>
-          <ThemedText style={[styles.footerNote, { color: theme.textSecondary }]}>
-            Bringing green energy to Africa.
+          <ThemedText type="display" style={{ color: theme.inkForeground }}>
+            Backup shared by neighbours
+          </ThemedText>
+          <ThemedText type="small" style={{ color: theme.inkMuted }}>
+            Only viable rooftops and carports host panels. Every participating home gets its own
+            battery, inverter and Energy Router linked via an underground HVDC loop.
+          </ThemedText>
+          <ArenaButton
+            label="Step by step"
+            variant="frame-light"
+            size="md"
+            onPress={() => router.push('/how-it-works')}
+          />
+        </View>
+        <MeshDiagram />
+      </View>
+
+      {/* Backup Overview */}
+      <BackupOverview />
+
+      {/* Resident Lease Benefits */}
+      <ResidentBenefits />
+
+      {/* Benefits 6-card Grid */}
+      <View style={[styles.benefitsSection, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
+        <View style={styles.sectionHeader}>
+          <ThemedText type="eyebrow">Why ARENA</ThemedText>
+          <ThemedText type="display" style={{ color: theme.text }}>
+            A smarter way to back up gated communities
           </ThemedText>
         </View>
 
-        <View style={styles.footerLinks}>
-          <Pressable onPress={() => router.push('/about')}>
-            <ThemedText type="smallBold" style={{ color: theme.primary }}>
-              About
-            </ThemedText>
-          </Pressable>
-          <Pressable onPress={() => router.push('/pricing')}>
-            <ThemedText type="smallBold" style={{ color: theme.primary }}>
-              Pricing
-            </ThemedText>
-          </Pressable>
-          <Pressable onPress={() => router.push('/contacts')}>
-            <ThemedText type="smallBold" style={{ color: theme.primary }}>
-              Contacts
-            </ThemedText>
-          </Pressable>
+        <View style={styles.benefitsList}>
+          {HOME_BENEFITS.map((item, idx) => (
+            <View
+              key={item.title}
+              style={[
+                styles.benefitCard,
+                { backgroundColor: theme.card, borderColor: theme.border },
+              ]}>
+              <ThemedText style={[styles.benefitIdx, { color: theme.accent }]}>
+                {`0${idx + 1}`}
+              </ThemedText>
+              <ThemedText type="displaySm" style={{ color: theme.text }}>
+                {item.title}
+              </ThemedText>
+              <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                {item.text}
+              </ThemedText>
+            </View>
+          ))}
         </View>
       </View>
+
+      {/* Savings Calculator Section */}
+      <View style={[styles.calcSection, { backgroundColor: theme.secondary, borderTopColor: theme.border }]}>
+        <View style={styles.calcIntro}>
+          <Image
+            source={rooftopInstallImg}
+            style={[styles.rooftopImg, { borderColor: theme.ink }]}
+            contentFit="cover"
+            transition={250}
+          />
+          <ThemedText type="displaySm" style={{ color: theme.text }}>
+            “Your system. Your path to ownership. A community sharing the sun.”
+          </ThemedText>
+          <ThemedText type="eyebrow">Run your numbers</ThemedText>
+        </View>
+        <SavingsCalculator />
+      </View>
+
+      {/* FAQ Preview */}
+      <View style={[styles.faqSection, { backgroundColor: theme.background, borderTopColor: theme.border }]}>
+        <View style={styles.faqHeaderRow}>
+          <View style={styles.faqHeaderText}>
+            <ThemedText type="eyebrow">FAQ</ThemedText>
+            <ThemedText type="display" style={{ color: theme.text }}>
+              Questions, answered
+            </ThemedText>
+          </View>
+          <ArenaButton
+            label="All questions"
+            variant="frame"
+            size="md"
+            onPress={() => router.push('/faq')}
+          />
+        </View>
+        <FaqAccordion items={featuredFaqs} />
+      </View>
+
+      {/* CTA Band */}
+      <CtaBand />
     </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  heroCard: {
-    borderRadius: Spacing.four,
-    borderWidth: 1,
-    padding: Spacing.five,
-    gap: Spacing.three,
+  heroSection: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 28,
+    gap: 16,
   },
-  heroPill: {
-    alignSelf: 'flex-start',
+  eyebrowRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one + 2,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one + 2,
-    borderRadius: 999,
+    gap: 12,
   },
-  heroPillText: {
-    fontSize: 12,
-    fontWeight: '700',
+  eyebrowRule: {
+    height: 1,
+    width: 36,
   },
-  heroTitle: {
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '800',
-  },
-  heroSubtitle: {
-    fontSize: 16,
-    lineHeight: 24,
+  introWrap: {
+    borderLeftWidth: 2,
+    paddingLeft: 16,
   },
   heroActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two + 4,
-    marginTop: Spacing.one,
+    gap: 12,
   },
-  heroPrimaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three - 2,
-    borderRadius: 999,
+  heroImageWrap: {
+    position: 'relative',
+    marginTop: 4,
+    marginBottom: 18,
   },
-  heroSecondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three - 2,
-    borderRadius: 999,
-    borderWidth: 1.5,
+  heroImage: {
+    width: '100%',
+    aspectRatio: 16 / 10,
   },
-  pressed: {
-    opacity: 0.78,
+  heroCaptionBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  dividerSection: {
-    borderTopWidth: 1,
-    paddingTop: Spacing.five,
+  captionLabel: {
+    fontFamily: Fonts.monoSemi,
+    fontSize: 10,
+    letterSpacing: 1.5,
   },
-  footer: {
-    borderRadius: Spacing.three,
+  floatingBadge: {
+    position: 'absolute',
+    right: 12,
+    bottom: -18,
     borderWidth: 1,
-    padding: Spacing.three + 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    shadowOffset: { width: 6, height: 6 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  floatingBadgeVal: {
+    fontFamily: Fonts.displayExtra,
+    fontSize: 28,
+    lineHeight: 28,
+  },
+  floatingBadgeSub: {
+    fontFamily: Fonts.monoSemi,
+    fontSize: 9,
+    letterSpacing: 1.2,
+  },
+  pillarsCol: {
+    gap: 10,
+    marginTop: 6,
+  },
+  pillarCard: {
+    borderWidth: 1,
+    padding: 18,
+    gap: 6,
+  },
+  pillarTop: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.three,
   },
-  footerBrand: {
-    gap: Spacing.half,
+  pillarNum: {
+    fontFamily: Fonts.monoSemi,
+    fontSize: 12,
+    letterSpacing: 1.2,
   },
-  footerNote: {
-    fontSize: 13,
+  statsStrip: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
   },
-  footerLinks: {
+  statCell: {
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    gap: 4,
+  },
+  meshSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+    gap: 20,
+  },
+  meshHeader: {
+    gap: 10,
+  },
+  benefitsSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+    borderTopWidth: 1,
+    gap: 18,
+  },
+  sectionHeader: {
+    gap: 8,
+  },
+  benefitsList: {
+    gap: 10,
+  },
+  benefitCard: {
+    borderWidth: 1,
+    padding: 18,
+    gap: 6,
+  },
+  benefitIdx: {
+    fontFamily: Fonts.monoSemi,
+    fontSize: 11,
+    letterSpacing: 1.4,
+  },
+  calcSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+    borderTopWidth: 1,
+    gap: 20,
+  },
+  calcIntro: {
+    gap: 12,
+  },
+  rooftopImg: {
+    width: '100%',
+    aspectRatio: 4 / 3,
+    borderWidth: 1,
+  },
+  faqSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 32,
+    borderTopWidth: 1,
+    gap: 18,
+  },
+  faqHeaderRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.four,
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  faqHeaderText: {
+    gap: 6,
   },
 });

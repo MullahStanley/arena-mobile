@@ -8,33 +8,44 @@ export default function AppTabs() {
   return (
     <NativeTabs
       backgroundColor={theme.surface}
-      indicatorColor={theme.backgroundSelected}
+      indicatorColor={theme.primary}
       iconColor={{
         default: theme.textSecondary,
-        selected: theme.primary,
+        selected: theme.ink,
       }}
-      tintColor={theme.primary}
+      tintColor={theme.accent}
       labelStyle={{
         default: { color: theme.textSecondary },
-        selected: { color: theme.primary },
+        selected: { color: theme.text },
       }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="about">
-        <NativeTabs.Trigger.Label>About</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'leaf', selected: 'leaf.fill' }} md="eco" />
+      <NativeTabs.Trigger name="how-it-works">
+        <NativeTabs.Trigger.Label>How it works</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'bolt.circle', selected: 'bolt.circle.fill' }}
+          md="electric_bolt"
+        />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="pricing">
-        <NativeTabs.Trigger.Label>Pricing</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'tag', selected: 'tag.fill' }} md="payments" />
+      <NativeTabs.Trigger name="energy-router">
+        <NativeTabs.Trigger.Label>Router</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'cpu', selected: 'cpu.fill' }} md="memory" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="faq">
+        <NativeTabs.Trigger.Label>FAQ</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'questionmark.circle', selected: 'questionmark.circle.fill' }}
+          md="help"
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="contacts">
-        <NativeTabs.Trigger.Label>Contacts</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Contact</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'envelope', selected: 'envelope.fill' }}
           md="mail"

@@ -1,51 +1,57 @@
 import type { PropsWithChildren } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { SiteFooter } from '@/components/site/site-footer';
+import { SiteHeader } from '@/components/site/site-header';
+import { WhatsAppContact } from '@/components/site/whatsapp-contact';
+import { BottomTabInset, MaxContentWidth } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type ScreenShellProps = PropsWithChildren<{
-  /** Extra top padding when native top header is present. */
-  hasNativeHeader?: boolean;
+  /** Hide the global WhatsApp band (e.g. on Privacy if desired, though web-template shows it everywhere). */
+  hideWhatsAppBand?: boolean;
 }>;
 
 /**
- * Shared responsive scroll container with platform-aware safe area and navbar spacing.
+ * Full-bleed responsive scroll shell matching web-template's vertical band rhythm:
+ * SiteHeader -> Page content -> WhatsAppContact band -> SiteFooter.
  */
-export function ScreenShell({ children, hasNativeHeader = false }: ScreenShellProps) {
+export function ScreenShell({ children, hideWhatsAppBand = false }: ScreenShellProps) {
   const safeAreaInsets = useSafeAreaInsets();
   const theme = useTheme();
 
-  const topPadding = Platform.select({
-    web: 84,
-    default: hasNativeHeader ? safeAreaInsets.top + Spacing.two : safeAreaInsets.top + Spacing.three,
-  });
-
-  const bottomPadding = Platform.select({
-    web: Spacing.five,
-    default: safeAreaInsets.bottom + BottomTabInset + Spacing.four,
-  });
+  const topPadding = process.env.EXPO_OS === 'web' ? 68 : safeAreaInsets.top;
+  const bottomPadding =
+    process.env.EXPO_OS === 'web' ? 0 : safeAreaInsets.bottom + BottomTabInset;
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentContainerStyle={[
-        styles.contentContainer,
-        {
-          paddingTop: topPadding,
-          paddingBottom: bottomPadding,
-          paddingLeft: Math.max(safeAreaInsets.left, Spacing.three),
-          paddingRight: Math.max(safeAreaInsets.right, Spacing.three),
-        },
-      ]}
-      keyboardShouldPersistTaps="handled">
-      <View style={styles.inner}>{children}</View>
-    </ScrollView>
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.contentContainer,
+          {
+            paddingTop: topPadding,
+            paddingBottom: bottomPadding,
+          },
+        ]}
+        keyboardShouldPersistTaps="handled">
+        <View style={styles.inner}>
+          <SiteHeader />
+          {children}
+          {!hideWhatsAppBand && <WhatsAppContact />}
+          <SiteFooter />
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   scrollView: {
     flex: 1,
   },
@@ -55,6 +61,5 @@ const styles = StyleSheet.create({
   inner: {
     width: '100%',
     maxWidth: MaxContentWidth,
-    gap: Spacing.five,
   },
 });
