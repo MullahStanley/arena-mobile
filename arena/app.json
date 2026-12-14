@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "arena",
+    "slug": "arenagh2-mobile",
+    "version": "1.0.0",
+    "description": "Arena brings clean, affordable green energy to homes and businesses across Africa using the Arena-gh2 platform.",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "arena",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/expo.icon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#EDF7F0",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#14532D",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "56afd75b-6c7d-43d1-91af-8698290a0528"
+      }
+    }
+  }
+}
